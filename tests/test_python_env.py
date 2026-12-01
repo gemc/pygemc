@@ -26,15 +26,15 @@ class EnvironmentTests(unittest.TestCase):
         self.addCleanup(self.output.__exit__, None, None, None)
 
     def test_supported_version_boundaries(self):
-        for version in ((3, 10), (3, 14)):
+        for version in ((3, 10), (3, 14), (3, 15)):
             with self.subTest(version=version), patch.object(sys, 'version_info', version), \
                  patch.object(environments.venv, 'create') as create:
                 self.assertTrue(environments.prepare_env(self.directory))
                 create.assert_called_once_with(self.directory, with_pip=True)
-        for version in ((3, 9), (3, 15)):
+        for version in ((3, 9), (3, 16)):
             with self.subTest(version=version), patch.object(sys, 'version_info', version), \
                  patch.object(environments.venv, 'create') as create:
-                with self.assertRaisesRegex(SystemExit, '3.10-3.14'):
+                with self.assertRaisesRegex(SystemExit, '3.10-3.15'):
                     environments.prepare_env(self.directory)
                 create.assert_not_called()
 
@@ -47,7 +47,8 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(list(self.directory.parent.glob('python_env-backup-*')), [])
 
     def test_mismatched_and_broken_environments_are_preserved_on_creation_failure(self):
-        for response in ('(3, 15)', FileNotFoundError()):
+        other_version = str((sys.version_info[0], sys.version_info[1] + 1))
+        for response in (other_version, FileNotFoundError()):
             with self.subTest(response=response):
                 self.directory.mkdir()
                 (self.directory / 'marker').write_text('preserved')

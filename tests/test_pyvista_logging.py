@@ -530,6 +530,7 @@ def test_pyvista_sphere_intersection_is_closed_and_has_lens_volume(backend, radi
     original_points = first.points.copy(), second.points.copy()
 
     if backend == "pymeshlab":
+        pytest.importorskip("pymeshlab", reason="optional mesh extra is not installed")
         mesh = pyvista_api._boolean_with_pymeshlab(pv, first, second, "*")
     else:
         mesh = pyvista_api._boolean_with_vtk(first, second, "*")

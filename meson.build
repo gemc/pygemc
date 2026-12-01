@@ -3,15 +3,16 @@ project('pygemc', version: '0.4.0')
 # Export the resolved source directory for consumers sharing this subproject.
 pygemc_source_dir = meson.current_source_dir()
 
-# Keep the active Python when supported, otherwise find an installed Python 3.10-3.14.
+# Keep the active Python when supported, otherwise find an installed Python 3.10-3.15.
 python_module = import('python')
 python3 = python_module.find_installation('python3')
 if not (python3.language_version().version_compare('>=3.10') and
-        python3.language_version().version_compare('<3.15'))
-  supported_python = find_program('python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10',
+        python3.language_version().version_compare('<3.16'))
+  supported_python = find_program('python3.15', 'python3.14', 'python3.13', 'python3.12',
+                                  'python3.11', 'python3.10',
                                   required: false)
   if not supported_python.found()
-    error('pygemc requires Python 3.10-3.14. Install a supported Python and add it to PATH.')
+    error('pygemc requires Python 3.10-3.15. Install a supported Python and add it to PATH.')
   endif
   python3 = python_module.find_installation(supported_python.full_path())
 endif

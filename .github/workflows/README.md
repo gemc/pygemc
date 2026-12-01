@@ -25,7 +25,9 @@ before publishing updated images, and the downstream Deploy workflow runs only a
 
 - [`pygemc_tests.yml`](pygemc_tests.yml) — **pygemc tests**
   - Trigger: non-Markdown pushes and pull requests targeting `main`.
-  - Effect: installs pygemc with development dependencies and runs pytest on Python 3.10 and 3.14.
+  - Effect: installs pygemc with development dependencies and runs pytest on Python 3.10, 3.14, and 3.15.
+    The 3.10 and 3.14 jobs also install the optional mesh extra and check its native filters; 3.15 tests
+    the base installation without pymeshlab.
 - [`trigger_src_tests.yml`](trigger_src_tests.yml) — **Trigger GEMC compatibility test**
   - Trigger: non-Markdown pushes to `main`.
   - Effect: dispatches `gemc/src` workflow `test_after_pygemc.yml` using `GEMC_SRC_PAT`.

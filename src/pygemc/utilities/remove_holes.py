@@ -194,7 +194,8 @@ def main(argv=None):
     try:
         import pymeshlab  # noqa: F401
     except ImportError:
-        sys.exit("Error: pymeshlab is required for remove_holes. Install it with 'pip install pymeshlab'.")
+        sys.exit("Error: remove_holes requires the optional mesh extra. Install 'pygemc[mesh]' "
+                 "with a Python version supported by pymeshlab.")
 
     remove_holes(args.input, args.output, max_hole_diameter=args.max_hole_diameter,
                  wall_cos=args.wall_cos, close_iterations=args.close_iterations)

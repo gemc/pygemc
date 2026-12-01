@@ -201,7 +201,8 @@ def main(argv=None):
     try:
         import pymeshlab  # noqa: F401
     except ImportError:
-        sys.exit("Error: pymeshlab is required for cure_mesh. Install it with 'pip install pymeshlab'.")
+        sys.exit("Error: cure_mesh requires the optional mesh extra. Install 'pygemc[mesh]' "
+                 "with a Python version supported by pymeshlab.")
 
     cure_mesh(args.input, args.output, target_faces=args.target_faces,
               min_component_faces=args.min_component_faces, merge_percent=args.merge_percent,

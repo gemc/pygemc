@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Python API for GEMC geometry definition and output analysis"
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.10,<3.16"
 authors = [{ name = "Maurizio Ungaro", email = "ungaro@jlab.org" }]
 keywords = ["geant4", "simulation", "detector", "physics", "gemc"]
 classifiers = [
@@ -21,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
@@ -31,10 +32,10 @@ dependencies = [
     "pyqt6",
     "pandas",
     "matplotlib",
-    "pymeshlab",
 ]
 
 [project.optional-dependencies]
+mesh = ["pymeshlab"]
 root = ["uproot", "awkward"]
 dev  = ["pytest", "pytest-cov", "ruff"]
 

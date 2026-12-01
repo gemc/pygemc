@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a Python 3.10-3.14 environment, preserving environments from another Python version."""
+"""Create a Python 3.10-3.15 environment, preserving environments from another Python version."""
 
 from pathlib import Path
 import subprocess
@@ -9,8 +9,8 @@ import venv
 
 
 def prepare_env(directory):
-    if not (3, 10) <= sys.version_info[:2] < (3, 15):
-        raise SystemExit('pygemc requires Python 3.10-3.14; select a supported interpreter first.')
+    if not (3, 10) <= sys.version_info[:2] < (3, 16):
+        raise SystemExit('pygemc requires Python 3.10-3.15; select a supported interpreter first.')
 
     directory = Path(directory)
     if directory.exists():

@@ -56,8 +56,8 @@ The [Stable PyPI Install](#stable-pypi-install-latest) and [Tests](#tests) secti
 
 ## Stable PyPI Install (`latest`)
 
-Use Python 3.10-3.14 in a virtual environment for direct `pip` installs. The upper version limit is
-upcoming in the next release; `pymeshlab` remains a required dependency.
+Use Python 3.10-3.15 in a virtual environment for direct `pip` installs. Python 3.15 support is
+upcoming in the next release; `pymeshlab` is available through the optional `mesh` extra.
 On macOS with Homebrew, install and select Python 3.14 explicitly:
 
 ```shell
@@ -79,10 +79,21 @@ python -m pip install "pygemc[root]"
 ```
 
 
+Upcoming in the next release: install mesh repair tools and robust boolean previews with:
+
+```shell
+python -m pip install "pygemc[mesh]"
+```
+
+This extra requires a `pymeshlab` distribution compatible with your Python version and platform.
+If none is available for Python 3.15, use a separate compatible environment, such as Python 3.14,
+for mesh work. Without the extra, `gemc-cure-mesh` and `gemc-remove-holes` report the missing dependency;
+boolean previews warn and use the less reliable VTK fallback. Core geometry and analysis remain available.
+
 ## Install with GEMC
 
 Upcoming in the next release: pygemc manages the Python environments for GEMC and CLAS12 systems.
-Its Meson subproject selects Python 3.10-3.14, creates the build environment, and registers the
+Its Meson subproject selects Python 3.10-3.15, creates the build environment, and registers the
 install hook that installs pygemc and its dependencies under `<prefix>/python_env`.
 Both consumers use the exported build interpreter.
 
@@ -427,7 +438,7 @@ source repository. See [`NOTICE`](NOTICE) for attribution.
 
 [tests]: https://github.com/gemc/pygemc/actions/workflows/pygemc_tests.yml
 [tests-badge]: https://github.com/gemc/pygemc/actions/workflows/pygemc_tests.yml/badge.svg
-[python-badge]: https://img.shields.io/badge/python-3.10%E2%80%933.14-blue.svg
+[python-badge]: https://img.shields.io/badge/python-3.10%E2%80%933.15-blue.svg
 [pypi]: https://pypi.org/project/pygemc/
 [pypi-badge]: https://img.shields.io/pypi/v/pygemc.svg?cacheSeconds=300
 [license]: LICENSE
