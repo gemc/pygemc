@@ -547,6 +547,11 @@ def test_pyvista_sphere_intersection_is_closed_and_has_lens_volume(backend, radi
 def test_pyvista_curved_subtraction_and_intersection_chain(capsys):
     import pyvista as pv
 
+    pytest.importorskip(
+        "pymeshlab",
+        reason="curved-solid booleans require the optional mesh extra; the VTK fallback cannot do them",
+    )
+
     configuration = FakeConfiguration(verbosity=0)
     configuration.pv = pv
     barrel = GVolume("barrel")
