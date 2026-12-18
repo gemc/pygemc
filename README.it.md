@@ -4,60 +4,37 @@
 
 # pygemc
 
-[![Test][tests-badge]][tests]
-[![Python][python-badge]][pyproject]
-[![PyPI][pypi-badge]][pypi]
-[![Licenza: Apache-2.0][license-badge]][license]
-[![Documentazione GEMC][docs-badge]][docs]
-[![Download Docker][dockerhub-badge]][dockerhub]
+Usa `pygemc` per descrivere un esperimento in Python, visualizzarne in anteprima la geometria ed esplorare i
+risultati di una simulazione [GEMC](https://github.com/gemc/src). Ad esempio, puoi spostare un rivelatore,
+verificarne la nuova posizione in 3D e confrontare l'energia depositata al suo interno prima e dopo lo
+spostamento.
 
-`pygemc` è l'API Python usata da [GEMC](https://github.com/gemc/src) per definire la geometria dei rivelatori, i materiali, le proprietà ottiche, gli specchi,
-e flussi di lavoro leggeri per l'analisi dell'output. Permette agli utenti di costruire database GEMC con script Python e visualizzare l'anteprima della geometria
-con PyVista, nonché di esaminare l'output GEMC in formato CSV o ROOT senza scrivere C++.
+Se sei alle prime armi con GEMC, [prova un notebook](https://gemc.github.io/home/#try-gemc-in-your-browser) o
+[costruisci il tuo primo rivelatore](https://gemc.github.io/home/documentation/quickstart/).
 
-Il pacchetto si installa con pip o durante la compilazione di GEMC dai sorgenti. È inoltre preinstallato nelle immagini
-Docker di GEMC su [Docker Hub](https://hub.docker.com/r/gemc/gemc) (e `ghcr.io/gemc/src`).
+Puoi preparare la geometria e creare grafici a partire da dati CSV o ROOT con il solo `pygemc`. Per eseguire
+la simulazione in locale, [installa anche l'eseguibile GEMC](https://gemc.github.io/home/installation/).
 
-## Funzionalità
+Il pacchetto si installa con pip oppure durante la compilazione di GEMC dai sorgenti. È inoltre preinstallato
+nelle immagini Docker di GEMC disponibili su [Docker Hub](https://hub.docker.com/r/gemc/gemc) (e su
+`ghcr.io/gemc/src`).
 
-- Classi Python per i database di geometria e materiali di GEMC
-- Funzioni ausiliarie di `GVolume` per i solidi Geant4 comuni come parallelepipedi, tubi, coni e trapezoidi
-- `GVolume.g4placement_type` per selezionare il costruttore attivo o passivo di `G4Transform3D`
-- Funzioni ausiliarie di `GMaterial` per formule chimiche, miscele definite mediante frazioni in massa e proprietà ottiche/di scintillazione
-- Gestione delle impostazioni di run, variazione, factory, SQLite, ASCII e PyVista tramite `GConfiguration`
-- Configurazione semplificata tramite `autogeometry()` per gli script dei rivelatori
-- Output su database SQLite e ASCII
-- Rendering PyVista, visualizzazione interattiva Qt ed esportazione VTK.js `.vtksz` per l'ispezione della geometria e la documentazione
-- CLI `gemc-system-template` per generare sistemi di rivelatori pronti all'uso
-- Frammenti di codice Python per i costruttori di solidi Geant4 supportati
-- CLI `gemc-sqlite` per creare e ispezionare i file di database SQLite di GEMC
-- CLI `gemc-cure-mesh` per semplificare e riparare mesh CAD (STL/PLY/OBJ) per i solidi tassellati di Geant4
-- CLI `gemc-analyzer` per riepilogare e rappresentare graficamente l'output GEMC in formato CSV o ROOT
-- Funzioni ausiliarie di conversione delle unità per stringhe che esprimono lunghezze, angoli, tempi ed energie
-- Suite di test pytest che non richiede un binario `gemc` compilato
+## Installazione
 
-<br/>
-
-# Installazione
-
-pygemc si installa in una delle due modalità seguenti; scegli quella adatta alle tue esigenze:
-
-- **`latest`** — la release pubblicata su PyPI. È la modalità predefinita, adatta alla maggior parte degli utenti.
-- **`dev`** — un'installazione modificabile di questo albero dei sorgenti, per sviluppare o testare pygemc stesso.
-
-Seleziona la modalità scegliendo il comando `pip` da eseguire nel tuo ambiente virtuale:
+Per eseguire una simulazione, segui le [istruzioni per PyPI](#stable-pypi-install-latest) riportate di seguito.
+Se sviluppi `pygemc`, esegui un'installazione in modalità modificabile dalla radice del repository in un
+ambiente virtuale.
 
 ```shell
-python -m pip install pygemc        # latest: the stable release from PyPI
-python -m pip install -e ".[dev]"   # dev: editable checkout, run from the repository root
+python -m pip install -e ".[dev]"
 ```
 
-Le sezioni [Installazione stabile da PyPI](#stable-pypi-install-latest) e [Test](#tests) descrivono in dettaglio ciascun percorso.
+Consulta la sezione [Test](#tests) per verificare il tuo ambiente di sviluppo.
 
-## Installazione stabile da PyPI (`latest`)
+### Installazione della versione stabile da PyPI (`latest`)
 
-Usa Python 3.10-3.15 in un ambiente virtuale per le installazioni dirette con `pip`. Il supporto a Python 3.15 è
-in arrivo nella prossima release; `pymeshlab` è disponibile tramite l'extra opzionale `mesh`.
+Usa Python 3.10-3.15 in un ambiente virtuale per le installazioni dirette con `pip`. Il supporto per Python 3.15
+sarà disponibile nella prossima versione. `pymeshlab` è disponibile tramite il componente opzionale `mesh`.
 Su macOS con Homebrew, installa e seleziona esplicitamente Python 3.14:
 
 ```shell
@@ -79,25 +56,28 @@ python -m pip install "pygemc[root]"
 ```
 
 
-In arrivo nella prossima release: installa gli strumenti di riparazione delle mesh e le anteprime robuste delle operazioni booleane con:
+A partire dalla prossima versione, potrai installare gli strumenti per la riparazione delle mesh e la
+generazione di anteprime affidabili delle operazioni booleane con:
 
 ```shell
 python -m pip install "pygemc[mesh]"
 ```
 
-Questo extra richiede una distribuzione di `pymeshlab` compatibile con la tua versione di Python e la tua piattaforma.
-Se non ne è disponibile una per Python 3.15, usa un ambiente compatibile separato, ad esempio con Python 3.14,
-per lavorare sulle mesh. Senza l'extra, `gemc-cure-mesh` e `gemc-remove-holes` segnalano la dipendenza mancante;
-le anteprime delle operazioni booleane emettono un avviso e ricorrono a VTK, meno affidabile. Le funzionalità di base per la geometria e l'analisi restano disponibili.
+Questo componente opzionale richiede una distribuzione di `pymeshlab` compatibile con la versione di Python
+e la piattaforma in uso. Se non ne è disponibile una per Python 3.15, usa un ambiente compatibile separato,
+ad esempio con Python 3.14, per lavorare sulle mesh. Senza questo componente, `gemc-cure-mesh` e
+`gemc-remove-holes` segnalano la dipendenza mancante. Per le anteprime delle operazioni booleane viene emesso
+un avviso e si ricorre alla soluzione alternativa basata su VTK, meno affidabile. Le funzionalità di base per
+la geometria e l'analisi restano disponibili.
 
-## Installazione con GEMC
+### Installazione con GEMC
 
-In arrivo nella prossima release: pygemc gestisce gli ambienti Python per GEMC e per i sistemi CLAS12.
-Il suo sottoprogetto Meson seleziona Python 3.10-3.15, crea l'ambiente di compilazione e registra l'hook
-di installazione che installa pygemc e le sue dipendenze in `<prefix>/python_env`.
-Entrambi i progetti che lo utilizzano usano l'interprete esportato dall'ambiente di compilazione.
+A partire dalla prossima versione, pygemc gestirà gli ambienti Python per GEMC e per i sistemi CLAS12.
+Il sottoprogetto Meson di pygemc seleziona Python 3.10-3.15, crea l'ambiente di compilazione e registra
+l'hook di installazione che installa pygemc e le sue dipendenze in `<prefix>/python_env`.
+Entrambi i progetti usano l'interprete esportato dal sottoprogetto per la compilazione.
 
-Dopo aver aggiunto `<prefix>/bin` e `<prefix>/python_env/bin` a `PATH`, GEMC e gli strumenti Python sono disponibili:
+Dopo aver aggiunto `<prefix>/bin` e `<prefix>/python_env/bin` a `PATH`, puoi usare GEMC e gli strumenti Python:
 
 ```shell
 gemc -v
@@ -108,9 +88,10 @@ gemc-analyzer --help
 
 <br/>
 
-# Avvio rapido
+## Avvio rapido
 
-Crea un modello di rivelatore:
+Crea un bersaglio e un rivelatore a valle del bersaglio. Esegui questi comandi nella directory in cui vuoi
+conservare l'esempio.
 
 ```shell
 gemc-system-template -s counter
@@ -120,15 +101,15 @@ cd counter
 
 Il sistema generato contiene:
 
-| File           | Scopo                                        |
-| -------------- | -------------------------------------------- |
-| `counter.py`   | Script principale per costruire la geometria |
-| `geometry.py`  | Volumi di esempio, incluso un rivelatore di flusso |
-| `materials.py` | Materiale di esempio: metano gassoso          |
-| `counter.yaml` | File di configurazione GEMC                   |
-| `README.md`    | Note segnaposto per il rivelatore generato    |
+| File           | Scopo                                                |
+| -------------- | ---------------------------------------------------- |
+| `counter.py`   | Script principale per la costruzione della geometria |
+| `geometry.py`  | Volumi di esempio, incluso un rivelatore di flusso   |
+| `materials.py` | Materiale di esempio costituito da metano gassoso     |
+| `counter.yaml` | File di configurazione della simulazione GEMC        |
+| `README.md`    | Note segnaposto per il rivelatore generato           |
 
-Esegui con la visualizzazione PyVista:
+Esegui lo script con la visualizzazione PyVista:
 
 ```shell
 ./counter.py -pv
@@ -140,13 +121,13 @@ Esporta una scena VTK.js:
 ./counter.py -pvvtk counter -pvz 0.25
 ```
 
-Usa uno sfondo chiaro uniforme per le esportazioni destinate alla documentazione:
+Usa uno sfondo chiaro e uniforme per le esportazioni destinate alla documentazione:
 
 ```shell
 ./counter.py -pvvtk counter -pvbg "0.92 0.92 0.98" -pvbgt none
 ```
 
-Esegui la simulazione generata con GEMC quando l'eseguibile `gemc` compilato è disponibile:
+Quando è disponibile l'eseguibile `gemc` compilato, esegui la simulazione generata con GEMC:
 
 ```shell
 gemc counter.yaml
@@ -158,26 +139,28 @@ Analizza l'output:
 gemc-analyzer counter_t0_digitized.csv totEdep --bins 50
 ```
 
-Le grandezze rappresentabili graficamente sono le colonne numeriche del file caricato, quindi sono note solo dopo la
-lettura dei dati e non compaiono in `--help`. Esegui l'analizzatore con il solo nome del file per stampare il riepilogo,
-inclusi i conteggi di righe ed eventi, se disponibili, e l'elenco `plottable <stream>: ...` per ciascun flusso.
-L'opzione esplicita `--list` stampa lo stesso riepilogo:
+Le grandezze rappresentabili graficamente corrispondono alle colonne numeriche del file caricato, quindi sono
+note solo dopo la lettura dei dati e non compaiono in `--help`. Esegui l'analizzatore specificando soltanto
+il nome del file per stampare un riepilogo che include, se disponibili, il numero di righe e di eventi,
+oltre all'elenco `plottable <stream>: ...` per ogni flusso di dati. Specificando esplicitamente l'opzione
+`--list` si ottiene lo stesso riepilogo:
 
 ```shell
 gemc-analyzer counter_t0_digitized.csv
 gemc-analyzer counter_t0_digitized.csv --list
 ```
 
-In arrivo nella prossima release: i file CSV con le informazioni di verità della simulazione che contengono `pid`, `opid` e le componenti
-della quantità di moto corrente e originale rendono disponibili `delta_p`, `delta_theta` e `delta_phi`. Solo le righe in cui `pid` coincide con `opid` sono incluse
-in questi grafici; `delta_phi` viene ricondotto all'intervallo [-pi, pi]. Seleziona una singola specie di particelle con `--pid`, ad
-esempio `gemc-analyzer hits_true_info.csv delta_p --pid 11`.
+A partire dalla prossima versione, i file CSV con i dati di verità della simulazione che contengono `pid`,
+`opid` e le componenti della quantità di moto attuale e iniziale renderanno disponibili `delta_p`,
+`delta_theta` e `delta_phi`. I grafici includono solo le righe in cui `pid` coincide con `opid`. I valori di
+`delta_phi` vengono ricondotti all'intervallo [-pi, pi]. Seleziona una singola specie di particelle con
+`--pid`, ad esempio `gemc-analyzer hits_true_info.csv delta_p --pid 11`.
 
 <br/>
 
-# API di geometria
+# API per la geometria
 
-Gli script di geometria tipici creano una configurazione e vi pubblicano volumi/materiali:
+In genere, gli script di geometria creano una configurazione e vi pubblicano volumi e materiali:
 
 ```python
 from pygemc import GMaterial, GVolume, autogeometry
@@ -203,26 +186,49 @@ flux.set_identifier("box", 2)
 flux.publish(cfg)
 ```
 
+## Funzionalità
+
+- Classi Python per i database di geometria e materiali di GEMC
+- Metodi ausiliari di `GVolume` per i solidi Geant4 più comuni, come parallelepipedi, tubi, coni e trapezoidi
+- `GVolume.g4placement_type` per selezionare il costruttore attivo o passivo di `G4Transform3D`
+- Metodi ausiliari di `GMaterial` per formule chimiche, miscele definite tramite frazioni massiche e proprietà
+  ottiche e di scintillazione
+- Gestione delle impostazioni di run, variante, factory, SQLite, ASCII e PyVista tramite `GConfiguration`
+- Funzione `autogeometry()` per semplificare la configurazione degli script dei rivelatori
+- Scrittura dei database in formato SQLite e ASCII
+- Rendering con PyVista, visualizzazione interattiva con Qt ed esportazione in formato VTK.js `.vtksz` per
+  l'ispezione della geometria e la documentazione
+- CLI `gemc-system-template` per generare sistemi di rivelatori pronti all'uso
+- Frammenti di codice Python per i costruttori dei solidi Geant4 supportati
+- CLI `gemc-sqlite` per creare e ispezionare i file di database SQLite di GEMC
+- CLI `gemc-cure-mesh` per semplificare e riparare mesh CAD (STL/PLY/OBJ) per i solidi tassellati di Geant4
+- CLI `gemc-analyzer` per riepilogare e rappresentare graficamente l'output CSV o ROOT di GEMC
+- Funzioni di conversione delle unità per stringhe che esprimono lunghezze, angoli, tempi ed energie
+- Suite di test pytest che non richiede un eseguibile `gemc` compilato
+
+<br/>
+
 ## Convenzione di posizionamento
 
-`GVolume.g4placement_type` seleziona la convenzione di posizionamento Geant4 che GEMC deve usare per un volume:
+`GVolume.g4placement_type` determina quale convenzione di posizionamento di Geant4 GEMC deve usare per un volume:
 
-| Valore    | Significato                                                                              |
-| --------- | ---------------------------------------------------------------------------------------- |
-| `active`  | Predefinito; usa `G4Transform3D(rotation, translation)`                                    |
+| Valore    | Significato                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `active`  | Convenzione predefinita, usa `G4Transform3D(rotation, translation)`                             |
 | `passive` | Usa `G4PVPlacement(rotation, translation, ...)`, secondo le convenzioni di GEMC2/clas12Tags |
 
-La maggior parte delle nuove geometrie GEMC3 può usare la convenzione predefinita `active`. I sistemi di rivelatori adattati da GEMC2 che si basano
-sulle rotazioni dei sistemi di riferimento dovrebbero impostare:
+La maggior parte delle nuove geometrie GEMC3 può usare la convenzione predefinita `active`. Per i sistemi di
+rivelatori migrati da GEMC2 che si basano sulle rotazioni dei sistemi di riferimento, è consigliabile impostare:
 
 ```python
 gvolume.g4placement_type = "passive"
 ```
 
-Questo campo viene scritto nei database di geometria SQLite. Ai database SQLite esistenti viene aggiunta la colonna
-mancante quando uno script di geometria pubblica nuove righe.
+Questo campo viene scritto nei database SQLite della geometria. La colonna mancante viene aggiunta ai database
+SQLite esistenti quando uno script di geometria pubblica nuove righe.
 
-I posizionamenti CAD possono essere pubblicati tramite la stessa configurazione (in arrivo nella prossima release):
+Sarà possibile pubblicare i posizionamenti CAD tramite la stessa configurazione (funzionalità in arrivo nella
+prossima versione):
 
 ```python
 from pygemc import build_cad
@@ -231,37 +237,40 @@ build_cad(cfg, "cad/cad_default.gxml", cad_dir="stls", passive=True)
 build_cad(cfg, "stls/cad__default.yaml", passive=True)
 ```
 
-La funzione ausiliaria accetta mappature di posizionamento in GXML, YAML, JSON o Python e usa il sistema, la variazione, il run e il
-formato di output correnti della configurazione. Mantiene i banchi dati esistenti. I percorsi e i fattori di scala delle mesh, i posizionamenti `copyOf`,
-i materiali, le superfici ottiche di rivestimento e i campi di lettura dei segnali sono gestiti come in `gemc-sqlite -cad`.
-Usa `passive=True` per le rotazioni dei sistemi di riferimento di GEMC2. `defaults` fornisce i campi condivisi dei volumi e
-`material_aliases` associa i nomi dei materiali di origine ai nomi usati durante l'esecuzione. I calcoli di posizionamento specifici del rivelatore
-restano negli script del rivelatore, che possono passarne i risultati come elenco di mappature.
+La funzione accetta mappature dei posizionamenti in GXML, YAML, JSON o Python e usa il sistema, la variante,
+il run e il formato di output correnti della configurazione. Conserva i banchi di dati esistenti. Gestisce i
+percorsi e i fattori di scala delle mesh, i posizionamenti `copyOf`, i materiali, le superfici ottiche di
+rivestimento e i campi di lettura dei segnali allo stesso modo di `gemc-sqlite -cad`. Usa `passive=True` per
+le rotazioni dei sistemi di riferimento di GEMC2. `defaults` fornisce i campi comuni ai volumi e
+`material_aliases` associa i nomi originali dei materiali a quelli usati in fase di esecuzione. I calcoli di
+posizionamento specifici di ciascun rivelatore restano nei relativi script, che possono passarne i risultati
+sotto forma di elenco di mappature.
 
-Opzioni da riga di comando comuni accettate dagli script di geometria:
+Opzioni comuni della riga di comando accettate dagli script di geometria:
 
 | Opzione                      | Scopo                                                                          |
 |------------------------------|--------------------------------------------------------------------------------|
-| `-f`, `--factory`            | Seleziona l'output `sqlite` o `ascii`                                            |
-| `-v`, `--variation`          | Seleziona la variazione della geometria                                         |
-| `-r`, `--run`                | Seleziona il numero di run                                                      |
-| `-sql`, `--dbhost`           | Seleziona il percorso del file SQLite                                           |
-| `-pv`                        | Mostra una finestra PyVista                                                     |
-| `-pvb`                       | Mostra un plotter PyVistaQt in background                                       |
-| `-pvvtk`                     | Esporta una scena VTK.js `.vtksz`                                               |
-| `-pvz`                       | Imposta lo zoom dell'esportazione VTK.js                                         |
-| `--pyvista-variation NAME`   | Visualizza una sola variazione in PyVista; per impostazione predefinita, la prima visualizzata |
-| `--pyvista-fast`             | Raggruppa i volumi PyVista in un numero minore di attori per accelerare il rendering di geometrie grandi |
-| `--no-pyvista-fast`          | Disabilita il raggruppamento automatico di PyVista                               |
-| `--pyvista-fast-threshold N` | Abilita automaticamente il raggruppamento PyVista oltre `N` volumi visualizzati  |
-| `-pvbg`                      | Imposta il colore di sfondo PyVista come nome, stringa esadecimale o terna `r g b` |
-| `-pvbgt`                     | Imposta il colore superiore opzionale del gradiente di sfondo PyVista; usa `none` per uno sfondo uniforme |
-| `--read-yaml`                | Legge la direzione `g4camera` e le impostazioni `g4view.background` da un file YAML GEMC |
+| `-f`, `--factory`            | Seleziona il formato di output `sqlite` o `ascii`                              |
+| `-v`, `--variation`          | Seleziona la variante della geometria                                           |
+| `-r`, `--run`                | Seleziona il numero di run                                                     |
+| `-sql`, `--dbhost`           | Seleziona il percorso del file SQLite                                          |
+| `-pv`                        | Mostra una finestra PyVista                                                    |
+| `-pvb`                       | Mostra un visualizzatore PyVistaQt in esecuzione in background                 |
+| `-pvvtk`                     | Esporta una scena VTK.js `.vtksz`                                              |
+| `-pvz`                       | Imposta lo zoom per l'esportazione in VTK.js                                   |
+| `--pyvista-variation NAME`   | Visualizza in PyVista una sola variante, per impostazione predefinita la prima renderizzata |
+| `--pyvista-fast`             | Raggruppa i volumi PyVista in meno attori per accelerare il rendering di geometrie estese |
+| `--no-pyvista-fast`          | Disabilita il raggruppamento automatico dei volumi in PyVista                  |
+| `--pyvista-fast-threshold N` | Attiva automaticamente il raggruppamento in PyVista oltre `N` volumi renderizzati |
+| `-pvbg`                      | Imposta il colore di sfondo di PyVista tramite un nome, una stringa esadecimale o una terna `r g b` |
+| `-pvbgt`                     | Imposta il colore superiore opzionale della sfumatura di PyVista. Usa `none` per uno sfondo uniforme |
+| `--read-yaml`                | Legge la direzione di `g4camera` e le impostazioni di `g4view.background` da un file YAML di GEMC |
 
-## Visualizzazione PyVista
+## Visualizzazione con PyVista
 
-Il supporto a PyVista è centrale in `pygemc`: gli script di geometria possono mostrare il rivelatore mentre lo costruiscono,
-aprire un visualizzatore Qt interattivo o esportare una scena `.vtksz` pubblicabile nella documentazione.
+Il supporto per PyVista è fondamentale in `pygemc`. Gli script di geometria possono mostrare il rivelatore
+durante la costruzione, aprire un visualizzatore Qt interattivo o esportare una scena `.vtksz` da pubblicare
+nella documentazione.
 
 <table>
   <tr>
@@ -302,9 +311,10 @@ aprire un visualizzatore Qt interattivo o esportare una scena `.vtksz` pubblicab
   </tr>
 </table>
 
-Apri le scene PyVista interattive collegate, generate dagli esempi GEMC.
+Apri i collegamenti alle scene interattive PyVista generate a partire dagli esempi GEMC.
 
-Le pagine README di GitHub non possono incorporare direttamente i file `.vtksz`, quindi l'immagine di anteprima rimanda al visualizzatore VTK.js ospitato online.
+Le pagine README di GitHub non possono incorporare direttamente i file `.vtksz`, quindi l'immagine di anteprima
+rimanda al visualizzatore VTK.js disponibile online.
 
 ## Strumenti da riga di comando
 
@@ -322,11 +332,11 @@ Le pagine README di GitHub non possono incorporare direttamente i file `.vtksz`,
     </tr>
     <tr>
       <td><code>gemc-system-template -sl</code></td>
-      <td>Elenca i frammenti di codice per i solidi Geant4 supportati.</td>
+      <td>Elenca i frammenti di codice disponibili per i solidi Geant4 supportati.</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-system-template -gv G4Box</code></td>
-      <td>Stampa un frammento di codice per costruire un volume <code>G4Box</code>.</td>
+      <td>Stampa un frammento di codice per costruire un volume di tipo <code>G4Box</code>.</td>
     </tr>
     <tr>
       <td><code>gemc-system-template -gv G4Tubs -write_to geometry.py -geo_sub build_tube</code></td>
@@ -334,33 +344,33 @@ Le pagine README di GitHub non possono incorporare direttamente i file `.vtksz`,
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-sqlite -n mydetector.sqlite</code></td>
-      <td>Crea un nuovo database SQLite con lo schema GEMC per geometria e materiali.</td>
+      <td>Crea un nuovo database SQLite con lo schema di GEMC per la geometria e i materiali.</td>
     </tr>
     <tr>
       <td><code>gemc-sqlite -sql mydetector.sqlite -sv</code></td>
-      <td>Apre un database esistente ed elenca i suoi volumi.</td>
+      <td>Apre un database esistente e ne elenca i volumi.</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-sqlite -sql mydetector.sqlite -sm</code></td>
-      <td>Apre un database esistente ed elenca i suoi materiali.</td>
+      <td>Apre un database esistente e ne elenca i materiali.</td>
     </tr>
     <tr>
       <td>
         <code>gemc-sqlite -sql mydetector.sqlite -sv -ef examples -vf default -sf counter -rf 1</code>
       </td>
-      <td>Filtra i volumi elencati per esperimento, variazione, sistema e numero di run.</td>
+      <td>Filtra i volumi elencati per esperimento, variante, sistema e numero di run.</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-cure-mesh organ.stl -o organ.stl -f 15000</code></td>
-      <td>Semplifica e ripara una mesh CAD per Geant4 (riduce a circa 15.000 facce, salda i vertici, chiude i fori, riorienta le facce).</td>
+      <td>Semplifica e ripara una mesh CAD per Geant4 (riduce il numero di facce a circa 15.000, unisce i vertici coincidenti, chiude i fori e riorienta le facce).</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-analyzer counter_t0_digitized.csv</code></td>
-      <td>Riepiloga un file di output CSV di GEMC ed elenca le grandezze rappresentabili graficamente per ciascun flusso.</td>
+      <td>Riepiloga un file CSV di output di GEMC ed elenca le grandezze rappresentabili graficamente per ogni flusso di dati.</td>
     </tr>
     <tr>
       <td><code>gemc-analyzer counter_t0_digitized.csv totEdep --bins 50</code></td>
-      <td>Rappresenta graficamente una variabile digitalizzata con 50 bin.</td>
+      <td>Crea un istogramma di una variabile digitalizzata con 50 bin.</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td>
@@ -368,26 +378,34 @@ Le pagine README di GitHub non possono incorporare direttamente i file `.vtksz`,
           gemc-analyzer counter_t0_true_info.csv --plot yvsx --xlim -20 20 --ylim -20 20
         </code>
       </td>
-      <td>Rappresenta le posizioni vere degli hit della simulazione nel piano y rispetto a x.</td>
+      <td>Rappresenta le posizioni vere degli hit simulati riportando y in funzione di x.</td>
     </tr>
     <tr>
       <td><code>gemc-analyzer out.root E --detector flux --save energy.png</code></td>
-      <td>Salva una figura dell'analizzatore a partire da dati ROOT senza aprire un'interfaccia grafica.</td>
+      <td>Salva un grafico generato dall'analizzatore a partire da dati ROOT senza aprire un'interfaccia grafica.</td>
     </tr>
   </tbody>
 </table>
 
 ## Test
 
-Installa il pacchetto in modalità modificabile (la modalità di installazione `dev`) con le dipendenze di sviluppo (`pytest`,
-`pytest-cov`, `ruff`). Questa installazione fa inoltre sì che `pytest` importi i sorgenti `src/pygemc` presenti nell'albero
-anziché un pacchetto wheel di PyPI installato in precedenza, che altrimenti avrebbe la precedenza e impedirebbe la raccolta dei test:
+[![Test][tests-badge]][tests]
+[![Python][python-badge]][pyproject]
+[![PyPI][pypi-badge]][pypi]
+[![Licenza: Apache-2.0][license-badge]][license]
+[![Documentazione GEMC][docs-badge]][docs]
+[![Download delle immagini Docker][dockerhub-badge]][dockerhub]
+
+Installa il pacchetto in modalità modificabile (modalità di installazione `dev`) con le relative dipendenze
+di sviluppo (`pytest`, `pytest-cov`, `ruff`). L'installazione in modalità modificabile fa inoltre sì che
+`pytest` importi i sorgenti presenti in `src/pygemc` nel repository anziché un pacchetto wheel installato
+in precedenza da PyPI, che altrimenti avrebbe la precedenza sui sorgenti e impedirebbe la raccolta dei test:
 
 ```shell
 python -m pip install -e ".[dev]"
 ```
 
-Poi esegui i test Python autonomi:
+Esegui quindi i test Python autonomi:
 
 ```shell
 pytest
@@ -399,42 +417,45 @@ pytest -v
 pytest -k "sqlite"
 ```
 
-I test coprono la generazione di grafici dell'analizzatore, il comportamento della CLI, la configurazione PyVista tramite YAML e la
-generazione dei database di geometria. Per scelta, non richiedono Geant4 né un eseguibile `gemc` compilato; i test completi di simulazione
-si trovano nella build Meson del progetto GEMC principale.
+I test verificano la generazione dei grafici da parte dell'analizzatore, il comportamento della CLI, la
+configurazione di PyVista tramite YAML e la generazione dei database della geometria. Sono progettati per
+essere eseguiti senza Geant4 né un eseguibile `gemc` compilato. I test di simulazione completi fanno parte
+della build Meson del progetto principale GEMC.
 
 ## Struttura del progetto
 
-| Percorso               | Scopo                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `src/pygemc/api/`      | Geometria, materiali, unità, output SQLite, supporto PyVista e modelli       |
-| `src/pygemc/analyzer/` | Lettori CSV/ROOT, generazione di grafici e CLI dell'analizzatore             |
-| `tests/`               | Suite di test pytest autonoma                                             |
-| `.github/workflows/`   | Workflow di CI, rilascio, pubblicazione su PyPI e integrazione con GEMC     |
-| `releases/`            | Note di rilascio                                                           |
-| `pyproject.toml`       | Metadati di distribuzione Python e script da console                        |
-| `meson.build`          | Integrazione del sottoprogetto Meson usata da GEMC                          |
+| Percorso               | Scopo                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `src/pygemc/api/`      | Geometria, materiali, unità, output SQLite, supporto per PyVista e modelli      |
+| `src/pygemc/analyzer/` | Lettori CSV/ROOT, generazione di grafici e CLI dell'analizzatore               |
+| `tests/`               | Suite autonoma di test pytest                                                  |
+| `.github/workflows/`   | Workflow di CI, rilascio, pubblicazione su PyPI e integrazione con GEMC        |
+| `releases/`            | Note di rilascio                                                               |
+| `pyproject.toml`       | Metadati per la distribuzione del pacchetto Python e script da riga di comando |
+| `meson.build`          | Integrazione del sottoprogetto Meson usata da GEMC                             |
 
 ## Documentazione
 
-- [Guida al workflow di CI](.github/workflows/README.md)
+- [Guida ai workflow di CI](.github/workflows/README.md)
 - [Pagina principale di GEMC](https://gemc.github.io/home/)
-- [Panoramica dell'API Python](https://gemc.github.io/home/documentation/api/pyvista_api.html)
+- [Panoramica delle API Python](https://gemc.github.io/home/documentation/api/pyvista_api.html)
 - [Avvio rapido](https://gemc.github.io/home/documentation/quickstart/)
 - [Esempi](https://gemc.github.io/home/examples/)
-- [Repository dei sorgenti GEMC](https://github.com/gemc/src)
+- [Repository dei sorgenti di GEMC](https://github.com/gemc/src)
 - [Repository dei sistemi GEMC per CLAS12](https://github.com/gemc/clas12-systems)
-- [Repository del sito web di documentazione](https://github.com/gemc/home)
+- [Repository del sito della documentazione](https://github.com/gemc/home)
 - [Repository GEMC2 / CLAS12](https://github.com/gemc/clas12Tags)
 
-## Contribuire
+## Come contribuire
 
-Mantieni le patch mirate ed esegui i test pytest pertinenti prima di aprire una pull request. Se una modifica interessa la build GEMC integrata, esegui anche i test Meson del repository principale per gli esempi o i moduli interessati.
+Mantieni le patch mirate ed esegui i test pytest pertinenti prima di aprire una pull request. Se una modifica
+influisce sulla build integrata di GEMC, esegui anche i test Meson del repository principale per gli esempi
+o i moduli interessati.
 
 ## Licenza
 
-`pygemc` è distribuito secondo la [Licenza Apache, versione 2.0](LICENSE), la stessa licenza usata dal repository principale dei
-sorgenti GEMC. Consulta [`NOTICE`](NOTICE) per le attribuzioni.
+`pygemc` è distribuito ai sensi della [licenza Apache, versione 2.0](LICENSE), la stessa licenza utilizzata
+dal repository principale dei sorgenti di GEMC. Consulta [`NOTICE`](NOTICE) per le informazioni sulle attribuzioni.
 
 [tests]: https://github.com/gemc/pygemc/actions/workflows/pygemc_tests.yml
 [tests-badge]: https://github.com/gemc/pygemc/actions/workflows/pygemc_tests.yml/badge.svg

@@ -4,57 +4,31 @@
 
 # pygemc
 
-[![Tests][tests-badge]][tests]
-[![Python][python-badge]][pyproject]
-[![PyPI][pypi-badge]][pypi]
-[![License: Apache-2.0][license-badge]][license]
-[![GEMC documentation][docs-badge]][docs]
-[![Docker Pulls][dockerhub-badge]][dockerhub]
+Use `pygemc` to describe an experiment in Python, preview its geometry and explore the results of a
+[GEMC](https://github.com/gemc/src) simulation. For example, you can move a detector, check its new
+position in 3D and compare the energy deposited there before and after the move.
 
-`pygemc` is the Python API used by [GEMC](https://github.com/gemc/src) to define detector geometry, materials, optical properties, mirrors, 
-and lightweight output-analysis workflows. It lets users build GEMC databases with Python scripts, preview geometry 
-with PyVista, and inspect GEMC CSV or ROOT output without writing C++.
+If you are new to GEMC, [try a notebook](https://gemc.github.io/home/#try-gemc-in-your-browser) or
+[build your first detector](https://gemc.github.io/home/documentation/quickstart/).
+
+You can prepare geometry and plot CSV or ROOT data with `pygemc` alone. To run the simulation locally,
+[install the GEMC executable](https://gemc.github.io/home/installation/) as well.
 
 The package is installed with pip or as part of the GEMC source build. It also ships preinstalled in the GEMC
 Docker images on [Docker Hub](https://hub.docker.com/r/gemc/gemc) (and `ghcr.io/gemc/src`).
 
-## Features
+## Installation
 
-- Python classes for GEMC geometry and material databases
-- `GVolume` helpers for common Geant4 solids such as boxes, tubes, cones, and trapezoids
-- `GVolume.g4placement_type` to select the `G4Transform3D` active or passive constructor
-- `GMaterial` helpers for chemical formulas, fractional-mass mixtures, and optical/scintillation properties
-- `GConfiguration` run, variation, factory, SQLite, ASCII, and PyVista configuration handling
-- `autogeometry()` convenience setup for detector scripts
-- SQLite and ASCII database output
-- PyVista rendering, interactive Qt display, and VTK.js `.vtksz` export for geometry inspection and documentation
-- `gemc-system-template` CLI for generating ready-to-run detector systems
-- Python code snippets for supported Geant4 solid constructors
-- `gemc-sqlite` CLI for creating and inspecting GEMC SQLite database files
-- `gemc-cure-mesh` CLI for simplifying and repairing CAD meshes (STL/PLY/OBJ) for Geant4 tessellated solids
-- `gemc-analyzer` CLI for summarizing and plotting GEMC CSV or ROOT output
-- Unit conversion helpers for length, angle, time, and energy strings
-- Pytest suite that does not require a compiled `gemc` binary
-
-<br/>
-
-# Installation
-
-pygemc installs in one of two modes; choose deliberately:
-
-- **`latest`** — the published release from PyPI. This is the default and what most users want.
-- **`dev`** — an editable install of this source tree, for developing or testing pygemc itself.
-
-Select the mode by choosing the `pip` command in your virtual environment:
+For a simulation, follow the [PyPI instructions](#stable-pypi-install-latest) below. If you are
+developing `pygemc`, use an editable install from the repository root in a virtual environment.
 
 ```shell
-python -m pip install pygemc        # latest: the stable release from PyPI
-python -m pip install -e ".[dev]"   # dev: editable checkout, run from the repository root
+python -m pip install -e ".[dev]"
 ```
 
-The [Stable PyPI Install](#stable-pypi-install-latest) and [Tests](#tests) sections detail each path.
+See [Tests](#tests) to check your development environment.
 
-## Stable PyPI Install (`latest`)
+### Stable PyPI Install (`latest`)
 
 Use Python 3.10-3.15 in a virtual environment for direct `pip` installs. Python 3.15 support is
 upcoming in the next release; `pymeshlab` is available through the optional `mesh` extra.
@@ -90,7 +64,7 @@ If none is available for Python 3.15, use a separate compatible environment, suc
 for mesh work. Without the extra, `gemc-cure-mesh` and `gemc-remove-holes` report the missing dependency;
 boolean previews warn and use the less reliable VTK fallback. Core geometry and analysis remain available.
 
-## Install with GEMC
+### Install with GEMC
 
 Upcoming in the next release: pygemc manages the Python environments for GEMC and CLAS12 systems.
 Its Meson subproject selects Python 3.10-3.15, creates the build environment, and registers the
@@ -108,9 +82,10 @@ gemc-analyzer --help
 
 <br/>
 
-# Quickstart
+## Quickstart
 
-Create a detector template:
+Create a target and a detector behind it. Run these commands in a directory where you want to keep
+the example.
 
 ```shell
 gemc-system-template -s counter
@@ -202,6 +177,26 @@ flux.digitization = "flux"
 flux.set_identifier("box", 2)
 flux.publish(cfg)
 ```
+
+## Features
+
+- Python classes for GEMC geometry and material databases
+- `GVolume` helpers for common Geant4 solids such as boxes, tubes, cones, and trapezoids
+- `GVolume.g4placement_type` to select the `G4Transform3D` active or passive constructor
+- `GMaterial` helpers for chemical formulas, fractional-mass mixtures, and optical/scintillation properties
+- `GConfiguration` run, variation, factory, SQLite, ASCII, and PyVista configuration handling
+- `autogeometry()` convenience setup for detector scripts
+- SQLite and ASCII database output
+- PyVista rendering, interactive Qt display, and VTK.js `.vtksz` export for geometry inspection and documentation
+- `gemc-system-template` CLI for generating ready-to-run detector systems
+- Python code snippets for supported Geant4 solid constructors
+- `gemc-sqlite` CLI for creating and inspecting GEMC SQLite database files
+- `gemc-cure-mesh` CLI for simplifying and repairing CAD meshes (STL/PLY/OBJ) for Geant4 tessellated solids
+- `gemc-analyzer` CLI for summarizing and plotting GEMC CSV or ROOT output
+- Unit conversion helpers for length, angle, time, and energy strings
+- Pytest suite that does not require a compiled `gemc` binary
+
+<br/>
 
 ## Placement convention
 
@@ -378,6 +373,13 @@ GitHub README pages cannot embed `.vtksz` files directly, so the preview image l
 </table>
 
 ## Tests
+
+[![Tests][tests-badge]][tests]
+[![Python][python-badge]][pyproject]
+[![PyPI][pypi-badge]][pypi]
+[![License: Apache-2.0][license-badge]][license]
+[![GEMC documentation][docs-badge]][docs]
+[![Docker Pulls][dockerhub-badge]][dockerhub]
 
 Install the package in editable mode (the `dev` install mode) with its development dependencies (`pytest`,
 `pytest-cov`, `ruff`). The editable install also makes `pytest` import the in-tree `src/pygemc` sources instead

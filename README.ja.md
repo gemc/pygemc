@@ -4,61 +4,36 @@
 
 # pygemc
 
-[![テスト][tests-badge]][tests]
-[![Python][python-badge]][pyproject]
-[![PyPI][pypi-badge]][pypi]
-[![ライセンス: Apache-2.0][license-badge]][license]
-[![GEMC ドキュメント][docs-badge]][docs]
-[![Docker プル数][dockerhub-badge]][dockerhub]
+`pygemc` を使うと、Python で実験を記述し、ジオメトリをプレビューし、
+[GEMC](https://github.com/gemc/src) シミュレーションの結果を調べることができます。たとえば、検出器を移動させ、
+新しい位置を 3D で確認し、移動前後で検出器に付与されたエネルギーを比較できます。
 
-`pygemc` は、[GEMC](https://github.com/gemc/src) が検出器のジオメトリ、材料、光学特性、ミラー、
-および軽量な出力解析ワークフローの定義に使用する Python API です。Python スクリプトで GEMC データベースを構築し、
-PyVista でジオメトリをプレビューし、C++ を書かずに GEMC の CSV または ROOT 出力を調べることができます。
+GEMC を初めて使う場合は、[ノートブックを試す](https://gemc.github.io/home/#try-gemc-in-your-browser)か、
+[最初の検出器を作成](https://gemc.github.io/home/documentation/quickstart/)してみてください。
 
-このパッケージは pip でインストールするか、GEMC のソースビルドの一部としてインストールします。また、
-[Docker Hub](https://hub.docker.com/r/gemc/gemc)（および `ghcr.io/gemc/src`）の GEMC Docker イメージにもプリインストールされています。
+ジオメトリの準備や CSV または ROOT データのプロットは `pygemc` だけで行えます。シミュレーションをローカルで実行するには、
+[GEMC の実行ファイルもインストール](https://gemc.github.io/home/installation/)してください。
 
-## 機能
+このパッケージは pip でインストールするか、GEMC をソースからビルドする際に一緒にインストールできます。
+[Docker Hub](https://hub.docker.com/r/gemc/gemc) および `ghcr.io/gemc/src` で配布されている GEMC の
+Docker イメージにもプリインストールされています。
 
-- GEMC のジオメトリおよび材料データベース用の Python クラス
-- 直方体、円筒、円錐、台形体など、一般的な Geant4 ソリッド用の `GVolume` ヘルパー
-- `G4Transform3D` の能動または受動コンストラクタを選択する `GVolume.g4placement_type`
-- 化学式、質量分率による混合物、および光学・シンチレーション特性用の `GMaterial` ヘルパー
-- `GConfiguration` によるラン、バリエーション、ファクトリー、SQLite、ASCII、PyVista の設定処理
-- 検出器スクリプトのセットアップを簡単にする `autogeometry()`
-- SQLite および ASCII データベース出力
-- ジオメトリの確認とドキュメント作成に使える PyVista レンダリング、対話型 Qt 表示、VTK.js `.vtksz` エクスポート
-- すぐに実行できる検出器システムを生成する `gemc-system-template` CLI
-- サポートされている Geant4 ソリッドのコンストラクタ用の Python コードスニペット
-- GEMC SQLite データベースファイルを作成・確認する `gemc-sqlite` CLI
-- Geant4 のテッセレーションソリッド用に CAD メッシュ（STL/PLY/OBJ）を簡略化・修復する `gemc-cure-mesh` CLI
-- GEMC の CSV または ROOT 出力を要約・プロットする `gemc-analyzer` CLI
-- 長さ、角度、時間、エネルギーを表す文字列の単位変換ヘルパー
-- コンパイル済みの `gemc` バイナリを必要としない Pytest テストスイート
+## インストール
 
-<br/>
-
-# インストール
-
-pygemc のインストールには次の 2 つのモードがあります。用途に合わせて選択してください。
-
-- **`latest`** — PyPI で公開されているリリース版。デフォルトのモードで、ほとんどのユーザーに適しています。
-- **`dev`** — このソースツリーの編集可能なインストール。pygemc 自体の開発やテストに使用します。
-
-仮想環境で実行する `pip` コマンドによってモードを選択します。
+シミュレーションを行う場合は、以下の [PyPI からのインストール手順](#stable-pypi-install-latest)に従ってください。
+`pygemc` を開発する場合は、仮想環境内でリポジトリのルートから編集可能モードでインストールしてください。
 
 ```shell
-python -m pip install pygemc        # latest: the stable release from PyPI
-python -m pip install -e ".[dev]"   # dev: editable checkout, run from the repository root
+python -m pip install -e ".[dev]"
 ```
 
-[安定版の PyPI インストール](#stable-pypi-install-latest)および[テスト](#tests)の各セクションで、それぞれの方法を詳しく説明します。
+開発環境の確認方法については、[テスト](#tests)を参照してください。
 
-## Stable PyPI Install (`latest`)
+### Stable PyPI Install (`latest`)
 
-`pip` で直接インストールする場合は、仮想環境で Python 3.10〜3.15 を使用してください。Python 3.15 への対応は
-次回リリースで予定されています。`pymeshlab` はオプションの追加依存関係 `mesh` で利用できます。
-macOS で Homebrew を使用する場合は、Python 3.14 を明示的にインストールして選択します。
+`pip` で直接インストールする場合は、仮想環境内で Python 3.10〜3.15 を使用してください。Python 3.15 への対応は
+次のリリースで予定されています。`pymeshlab` はオプションの追加依存関係 `mesh` を通じて利用できます。
+macOS で Homebrew を使用する場合は、Python 3.14 を明示的にインストールして選択してください。
 
 ```shell
 brew install python@3.14
@@ -67,35 +42,36 @@ source ~/venv/pygemc/bin/activate
 python -m pip install --upgrade pip
 ```
 
-次のコマンドで [PyPI の `pygemc`](https://pypi.org/project/pygemc/) をインストールします。
+次のコマンドで [PyPI から `pygemc` をインストール](https://pypi.org/project/pygemc/)します。
 
 ```shell
 python -m pip install pygemc
 ```
-ROOT ファイルの解析用のオプション依存関係：
+ROOT ファイルの解析用に、オプションの依存パッケージをインストールできます。
 
 ```shell
 python -m pip install "pygemc[root]"
 ```
 
 
-次回リリースで提供予定：次のコマンドでメッシュ修復ツールと堅牢なブール演算プレビューをインストールできます。
+次のリリースでは、以下のコマンドでメッシュ修復ツールと信頼性の高いブール演算のプレビュー機能をインストールできるようになります。
 
 ```shell
 python -m pip install "pygemc[mesh]"
 ```
 
-この追加依存関係には、使用する Python バージョンとプラットフォームに対応した `pymeshlab` 配布パッケージが必要です。
-Python 3.15 に対応するものがない場合は、メッシュ処理には Python 3.14 などの対応する別環境を使用してください。
-追加依存関係がない場合、`gemc-cure-mesh` と `gemc-remove-holes` は依存関係の不足を報告し、
-ブール演算プレビューは警告を出して、信頼性が低い VTK の代替処理を使用します。基本的なジオメトリ機能と解析機能は引き続き利用できます。
+この追加機能には、お使いの Python のバージョンとプラットフォームに対応した `pymeshlab` の配布パッケージが必要です。
+Python 3.15 向けのパッケージがない場合は、メッシュ処理には Python 3.14 などを使用する別の互換環境を用意してください。
+この追加機能をインストールしていない場合、`gemc-cure-mesh` と `gemc-remove-holes` は依存パッケージの不足を報告します。
+ブール演算のプレビューでは警告が表示され、代わりに信頼性のやや劣る VTK の処理が使用されます。
+基本的なジオメトリ機能と解析機能は引き続き利用できます。
 
-## GEMC とともにインストール
+### GEMC と一緒にインストール
 
-次回リリースで提供予定：pygemc が GEMC および CLAS12 システムの Python 環境を管理します。
-pygemc の meson サブプロジェクトは Python 3.10〜3.15 を選択し、ビルド環境を作成するとともに、
-pygemc とその依存関係を `<prefix>/python_env` 配下にインストールするフックを登録します。
-両方の利用側プロジェクトは、エクスポートされたビルド用インタープリターを使用します。
+次のリリースでは、pygemc が GEMC および CLAS12 システムの Python 環境を管理するようになります。
+pygemc の Meson サブプロジェクトが Python 3.10〜3.15 のいずれかを選択し、ビルド環境を作成して、
+pygemc とその依存パッケージを `<prefix>/python_env` 配下にインストールするフックを登録します。
+GEMC と CLAS12 システムは、いずれもサブプロジェクトがエクスポートするビルド用インタープリターを使用します。
 
 `<prefix>/bin` と `<prefix>/python_env/bin` を `PATH` に追加すると、GEMC と Python ツールが利用できます。
 
@@ -108,9 +84,10 @@ gemc-analyzer --help
 
 <br/>
 
-# クイックスタート
+## クイックスタート
 
-検出器テンプレートを作成します。
+ターゲットを作成し、その後方に検出器を配置します。この例を保存するディレクトリで次のコマンドを
+実行してください。
 
 ```shell
 gemc-system-template -s counter
@@ -118,15 +95,15 @@ cd counter
 ./counter.py
 ```
 
-生成されるシステムには、次のものが含まれます。
+生成されたシステムには、次のファイルが含まれます。
 
-| ファイル       | 用途                                         |
+| ファイル        | 用途                                         |
 | -------------- | -------------------------------------------- |
-| `counter.py`   | メインのジオメトリ構築スクリプト              |
-| `geometry.py`  | フラックス検出器を含むボリュームの例          |
-| `materials.py` | メタンガス材料の例                           |
-| `counter.yaml` | GEMC ステアリングカード                      |
-| `README.md`    | 生成された検出器の説明を記入するための仮のメモ |
+| `counter.py`   | ジオメトリを構築するメインスクリプト             |
+| `geometry.py`  | フラックス検出器を含むボリュームの例           |
+| `materials.py` | メタンガスの材料定義の例                      |
+| `counter.yaml` | GEMC のステアリングカード                     |
+| `README.md`    | 生成された検出器についてのメモのひな形         |
 
 PyVista による可視化を有効にして実行します。
 
@@ -140,7 +117,7 @@ VTK.js シーンをエクスポートします。
 ./counter.py -pvvtk counter -pvz 0.25
 ```
 
-ドキュメント用のエクスポートには、明るい単色の背景を使用します。
+ドキュメント用にエクスポートする場合は、明るい単色の背景を使用します。
 
 ```shell
 ./counter.py -pvvtk counter -pvbg "0.92 0.92 0.98" -pvbgt none
@@ -158,26 +135,26 @@ gemc counter.yaml
 gemc-analyzer counter_t0_digitized.csv totEdep --bins 50
 ```
 
-プロットできる量は、読み込んだファイルの数値列です。そのため、データを読み込むまで判明せず、
-`--help` には表示されません。ファイル名だけを指定してアナライザーを実行すると、取得可能な行数とイベント数を含む要約と、
-各ストリームの `plottable <stream>: ...` リストが表示されます。
-`--list` オプションを明示的に指定しても、同じ要約が表示されます。
+プロットできる量は、読み込んだファイルの数値列に対応します。データを読み込むまでわからないため、`--help` には
+表示されません。ファイル名だけを指定してアナライザーを実行すると、行数とイベント数（取得できる場合）を含む概要と、
+ストリームごとの `plottable <stream>: ...` リストが出力されます。`--list` オプションを明示的に指定しても、
+同じ概要が出力されます。
 
 ```shell
 gemc-analyzer counter_t0_digitized.csv
 gemc-analyzer counter_t0_digitized.csv --list
 ```
 
-次回リリースで提供予定：`pid`、`opid`、現在および初期の運動量成分を含む真値情報 CSV ファイルでは、
-`delta_p`、`delta_theta`、`delta_phi` をプロットできます。これらのプロットには `pid` と `opid` が一致する行のみが含まれ、
-`delta_phi` は区間 [-pi, pi] に折り返されます。`--pid` で粒子種を 1 つ選択できます。
-例：`gemc-analyzer hits_true_info.csv delta_p --pid 11`。
+次のリリースでは、`pid`、`opid`、現在および初期の運動量成分を含むシミュレーションの真値データの CSV ファイルで、
+`delta_p`、`delta_theta`、`delta_phi` をプロットできるようになります。これらのプロットの対象は、`pid` が `opid` と
+一致する行のみです。`delta_phi` は区間 [-pi, pi] に収まるように折り返されます。`--pid` で粒子種を 1 つ選択できます。
+たとえば、`gemc-analyzer hits_true_info.csv delta_p --pid 11` のように指定します。
 
 <br/>
 
 # ジオメトリ API
 
-一般的なジオメトリスクリプトでは、設定を作成し、その設定にボリュームと材料を登録します。
+一般的なジオメトリスクリプトでは、設定オブジェクトを作成し、そこにボリュームと材料を登録します。
 
 ```python
 from pygemc import GMaterial, GVolume, autogeometry
@@ -203,26 +180,46 @@ flux.set_identifier("box", 2)
 flux.publish(cfg)
 ```
 
+## 機能
+
+- GEMC のジオメトリおよび材料データベース用の Python クラス
+- 直方体、円筒、円錐、台形体など、一般的な Geant4 ソリッド用の `GVolume` ヘルパー
+- `G4Transform3D` の能動変換または受動変換のコンストラクターを選択する `GVolume.g4placement_type`
+- 化学式、質量分率による混合物、光学特性、シンチレーション特性を定義する `GMaterial` ヘルパー
+- `GConfiguration` によるラン、バリエーション、ファクトリー、SQLite、ASCII、PyVista の設定管理
+- 検出器スクリプトの初期設定を簡略化する `autogeometry()`
+- SQLite および ASCII 形式でのデータベース出力
+- ジオメトリの確認と文書化に使える PyVista レンダリング、対話型 Qt 表示、VTK.js `.vtksz` エクスポート
+- すぐに実行できる検出器システムを生成する `gemc-system-template` CLI
+- サポート対象の Geant4 ソリッドのコンストラクター用 Python コードスニペット
+- GEMC の SQLite データベースファイルを作成・確認する `gemc-sqlite` CLI
+- Geant4 のテッセレーションソリッド用に CAD メッシュ（STL/PLY/OBJ）を簡略化・修復する `gemc-cure-mesh` CLI
+- GEMC の CSV または ROOT 出力を要約・プロットする `gemc-analyzer` CLI
+- 長さ、角度、時間、エネルギーを表す文字列の単位変換ヘルパー
+- コンパイル済みの `gemc` バイナリを必要としない pytest テストスイート
+
+<br/>
+
 ## 配置規約
 
-`GVolume.g4placement_type` は、GEMC がボリュームに適用する Geant4 の配置規約を選択します。
+`GVolume.g4placement_type` で、GEMC がボリュームの配置に使用する Geant4 の配置規約を選択します。
 
-| 値        | 意味                                                                                     |
+| 値         | 意味                                                                                       |
 | --------- | ---------------------------------------------------------------------------------------- |
-| `active`  | デフォルト。`G4Transform3D(rotation, translation)` を使用                                  |
-| `passive` | `G4PVPlacement(rotation, translation, ...)` を使用し、GEMC2/clas12Tags の規約に対応         |
+| `active`  | デフォルト。`G4Transform3D(rotation, translation)` を使用                                   |
+| `passive` | `G4PVPlacement(rotation, translation, ...)` を使用。GEMC2/clas12Tags の規約に準拠           |
 
-新しい GEMC3 ジオメトリのほとんどは、デフォルトの `active` 規約を使用できます。GEMC2 から移植した検出器システムで、
-座標系の回転を前提としている場合は、次のように設定してください。
+新規に作成する GEMC3 ジオメトリのほとんどでは、デフォルトの `active` 規約を使用できます。GEMC2 から移植した
+検出器システムで座標系の回転を使用している場合は、次のように設定してください。
 
 ```python
 gvolume.g4placement_type = "passive"
 ```
 
-このフィールドは SQLite ジオメトリデータベースに書き込まれます。既存の SQLite データベースには、
-ジオメトリスクリプトが新しい行を登録する際に、不足している列が追加されます。
+このフィールドは SQLite ジオメトリデータベースに書き込まれます。既存の SQLite データベースにこの列がない場合は、
+ジオメトリスクリプトが新しい行を登録する際に列が追加され、データベースが更新されます。
 
-CAD 配置も同じ設定を通じて登録できます（次回リリースで提供予定）。
+同じ設定オブジェクトを使って CAD の配置情報も登録できます（次のリリースで対応予定）。
 
 ```python
 from pygemc import build_cad
@@ -231,37 +228,37 @@ build_cad(cfg, "cad/cad_default.gxml", cad_dir="stls", passive=True)
 build_cad(cfg, "stls/cad__default.yaml", passive=True)
 ```
 
-このヘルパーは GXML、YAML、JSON、または Python の配置マッピングを受け取り、設定の現在の
-システム、バリエーション、ラン、出力形式を使用します。既存のバンクは保持されます。メッシュのパスとスケール、`copyOf`
-配置、材料、光学スキン、読み出しフィールドは、`gemc-sqlite -cad` と同じ方法で処理されます。
-GEMC2 の座標系の回転には `passive=True` を使用してください。`defaults` は共通のボリュームフィールドを指定し、
-`material_aliases` は入力側の材料名を実行時の名前に対応付けます。検出器固有の配置計算は
-検出器スクリプト内で引き続き行い、その結果をマッピングのリストとして渡すことができます。
+このヘルパーは GXML、YAML、JSON または Python のマッピング形式で配置情報を受け取り、設定オブジェクトで現在指定されている
+システム、バリエーション、ラン、出力形式を使用します。既存のバンクは保持されます。メッシュのパスとスケール、`copyOf` による
+配置、材料、光学スキンサーフェス、読み出し用フィールドは、`gemc-sqlite -cad` と同様に処理されます。GEMC2 の座標系の
+回転には `passive=True` を使用してください。`defaults` でボリューム間で共通のフィールドを指定し、`material_aliases` で
+入力データの材料名を実行時の材料名に対応付けます。検出器固有の配置計算は引き続き検出器スクリプト内で行い、
+その結果をマッピングのリストとして渡すことができます。
 
-ジオメトリスクリプトで使用できる主なコマンドラインオプション：
+ジオメトリスクリプトで使用できる主なコマンドラインオプションを以下に示します。
 
-| オプション                   | 用途                                                                           |
+| オプション                     | 用途                                                                            |
 |------------------------------|--------------------------------------------------------------------------------|
-| `-f`, `--factory`            | `sqlite` または `ascii` 出力を選択                                              |
-| `-v`, `--variation`          | ジオメトリのバリエーションを選択                                               |
-| `-r`, `--run`                | ラン番号を選択                                                                 |
-| `-sql`, `--dbhost`           | SQLite ファイルのパスを選択                                                     |
-| `-pv`                        | PyVista ウィンドウを表示                                                       |
-| `-pvb`                       | PyVistaQt バックグラウンドプロッターを表示                                      |
-| `-pvvtk`                     | VTK.js `.vtksz` シーンをエクスポート                                            |
-| `-pvz`                       | VTK.js エクスポートのズームを設定                                               |
-| `--pyvista-variation NAME`   | PyVista で 1 つのバリエーションのみを描画。デフォルトは最初に描画されたバリエーション |
-| `--pyvista-fast`             | PyVista のボリュームを少数のアクターにまとめ、大規模ジオメトリの描画を高速化      |
-| `--no-pyvista-fast`          | PyVista の自動バッチ処理を無効化                                                |
-| `--pyvista-fast-threshold N` | 描画するボリューム数が `N` を超えると PyVista のバッチ処理を自動的に有効化        |
-| `-pvbg`                      | PyVista の背景色を色名、16 進数文字列、または `r g b` の 3 値で設定              |
-| `-pvbgt`                     | PyVista の背景グラデーションの上部の色を任意に設定。単色の背景には `none` を使用 |
-| `--read-yaml`                | GEMC YAML から `g4camera` の方向と `g4view.background` の設定を読み込む           |
+| `-f`, `--factory`            | 出力形式として `sqlite` または `ascii` を選択                                     |
+| `-v`, `--variation`          | ジオメトリのバリエーションを選択                                                   |
+| `-r`, `--run`                | ラン番号を選択                                                                   |
+| `-sql`, `--dbhost`           | SQLite ファイルのパスを指定                                                       |
+| `-pv`                        | PyVista ウィンドウを表示                                                          |
+| `-pvb`                       | PyVistaQt のバックグラウンドプロッターを表示                                       |
+| `-pvvtk`                     | VTK.js の `.vtksz` シーンをエクスポート                                           |
+| `-pvz`                       | VTK.js へのエクスポート時のズーム倍率を設定                                         |
+| `--pyvista-variation NAME`   | PyVista で 1 つのバリエーションのみを描画。デフォルトは最初に描画されるバリエーション |
+| `--pyvista-fast`             | PyVista のボリュームを少数のアクターにまとめ、大規模なジオメトリの描画を高速化       |
+| `--no-pyvista-fast`          | PyVista の自動バッチ処理を無効化                                                  |
+| `--pyvista-fast-threshold N` | 描画するボリューム数が `N` を超えたら PyVista のバッチ処理を自動的に有効化           |
+| `-pvbg`                      | PyVista の背景色を色名、16 進文字列、または `r g b` の 3 つの値で指定               |
+| `-pvbgt`                     | PyVista の背景グラデーションの上端の色を指定（任意）。単色の背景には `none` を使用   |
+| `--read-yaml`                | GEMC の YAML から `g4camera` の方向と `g4view.background` の設定を読み込む         |
 
 ## PyVista による可視化
 
-PyVista のサポートは `pygemc` の中核機能です。ジオメトリスクリプトで検出器を構築しながら表示したり、
-対話型の Qt ビューアを開いたり、ドキュメントで公開できる `.vtksz` シーンをエクスポートしたりできます。
+PyVista のサポートは `pygemc` の中心的な機能です。ジオメトリスクリプトでは、検出器を構築しながら表示したり、
+対話型の Qt ビューアーを開いたり、ドキュメントで公開できる `.vtksz` シーンをエクスポートしたりできます。
 
 <table>
   <tr>
@@ -302,9 +299,10 @@ PyVista のサポートは `pygemc` の中核機能です。ジオメトリス�
   </tr>
 </table>
 
-リンクを開くと、GEMC のサンプルから生成された対話型の PyVista シーンを表示できます。
+上のリンクから、GEMC の例をもとに生成された対話型の PyVista シーンを開いてみてください。
 
-GitHub の README ページには `.vtksz` ファイルを直接埋め込めないため、プレビュー画像から公開済みの VTK.js ビューアにリンクしています。
+GitHub の README ページには `.vtksz` ファイルを直接埋め込めないため、プレビュー画像からウェブ上の VTK.js ビューアーに
+リンクしています。
 
 ## コマンドラインツール
 
@@ -318,49 +316,49 @@ GitHub の README ページには `.vtksz` ファイルを直接埋め込めな�
   <tbody>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-system-template -s counter</code></td>
-      <td><code>counter</code> という名前の検出器のひな形を生成します。</td>
+      <td><code>counter</code> という名前の検出器のひな形を生成する。</td>
     </tr>
     <tr>
       <td><code>gemc-system-template -sl</code></td>
-      <td>サポートされている Geant4 ソリッド用のスニペットを一覧表示します。</td>
+      <td>サポート対象の Geant4 ソリッド用コードスニペットを一覧表示する。</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-system-template -gv G4Box</code></td>
-      <td><code>G4Box</code> のボリュームを構築するスニペットを出力します。</td>
+      <td><code>G4Box</code> を使ってボリュームを構築するコードスニペットを出力する。</td>
     </tr>
     <tr>
       <td><code>gemc-system-template -gv G4Tubs -write_to geometry.py -geo_sub build_tube</code></td>
-      <td><code>G4Tubs</code> のスニペットを <code>geometry.py</code> に書き込みます。</td>
+      <td><code>G4Tubs</code> のコードスニペットを <code>geometry.py</code> に書き込む。</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-sqlite -n mydetector.sqlite</code></td>
-      <td>GEMC のジオメトリおよび材料のスキーマを持つ新しい SQLite データベースを作成します。</td>
+      <td>GEMC のジオメトリと材料のスキーマを持つ新しい SQLite データベースを作成する。</td>
     </tr>
     <tr>
       <td><code>gemc-sqlite -sql mydetector.sqlite -sv</code></td>
-      <td>既存のデータベースを開き、ボリュームを一覧表示します。</td>
+      <td>既存のデータベースを開き、ボリュームを一覧表示する。</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-sqlite -sql mydetector.sqlite -sm</code></td>
-      <td>既存のデータベースを開き、材料を一覧表示します。</td>
+      <td>既存のデータベースを開き、材料を一覧表示する。</td>
     </tr>
     <tr>
       <td>
         <code>gemc-sqlite -sql mydetector.sqlite -sv -ef examples -vf default -sf counter -rf 1</code>
       </td>
-      <td>一覧表示するボリュームを、実験、バリエーション、システム、ラン番号で絞り込みます。</td>
+      <td>一覧表示するボリュームを実験、バリエーション、システム、ラン番号で絞り込む。</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-cure-mesh organ.stl -o organ.stl -f 15000</code></td>
-      <td>Geant4 用に CAD メッシュを簡略化・修復します（面数を約 15,000 に削減し、頂点を結合し、穴を塞ぎ、面の向きを整えます）。</td>
+      <td>Geant4 向けに CAD メッシュを簡略化・修復する（面数を約 15,000 に削減、頂点の結合、穴埋め、面の向きの修正）。</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td><code>gemc-analyzer counter_t0_digitized.csv</code></td>
-      <td>GEMC CSV 出力ファイルを要約し、ストリームごとにプロット可能な量を一覧表示します。</td>
+      <td>GEMC の CSV 出力ファイルの概要を表示し、ストリームごとにプロット可能な量を一覧表示する。</td>
     </tr>
     <tr>
       <td><code>gemc-analyzer counter_t0_digitized.csv totEdep --bins 50</code></td>
-      <td>デジタイズされた変数を 50 ビンでプロットします。</td>
+      <td>デジタイズされた変数を 50 ビンでプロットする。</td>
     </tr>
     <tr style="background-color: #f6f8fa;">
       <td>
@@ -368,27 +366,34 @@ GitHub の README ページには `.vtksz` ファイルを直接埋め込めな�
           gemc-analyzer counter_t0_true_info.csv --plot yvsx --xlim -20 20 --ylim -20 20
         </code>
       </td>
-      <td>真のヒット位置を、横軸 x、縦軸 y の平面上にプロットします。</td>
+      <td>真のヒット位置を横軸に x、縦軸に y をとってプロットする。</td>
     </tr>
     <tr>
       <td><code>gemc-analyzer out.root E --detector flux --save energy.png</code></td>
-      <td>GUI を開かずに、ROOT データに基づくアナライザーの図を保存します。</td>
+      <td>GUI を開かずに、ROOT データからアナライザーで作成したグラフを保存する。</td>
     </tr>
   </tbody>
 </table>
 
 ## Tests
 
-開発用の依存関係（`pytest`、
-`pytest-cov`、`ruff`）とともに、パッケージを編集可能モード（`dev` インストールモード）でインストールします。
-これにより、`pytest` はインストール済みの PyPI wheel ではなく、ソースツリー内の `src/pygemc` をインポートします。
-そうしないと、インストール済みの wheel が優先され、テストの収集に失敗します。
+[![テスト][tests-badge]][tests]
+[![Python][python-badge]][pyproject]
+[![PyPI][pypi-badge]][pypi]
+[![ライセンス: Apache-2.0][license-badge]][license]
+[![GEMC ドキュメント][docs-badge]][docs]
+[![Docker プル数][dockerhub-badge]][dockerhub]
+
+パッケージを開発用の依存パッケージ（`pytest`、`pytest-cov`、`ruff`）とともに編集可能モード（`dev` インストールモード）で
+インストールします。編集可能モードでは、`pytest` がリポジトリ内の `src/pygemc` のソースをインポートするようになります。
+このモードを使用しない場合、以前に PyPI からインストールした wheel が優先され、リポジトリ内のソースが読み込まれず、
+テストの収集に失敗します。
 
 ```shell
 python -m pip install -e ".[dev]"
 ```
 
-続いて、単独で実行できる Python テストを実行します。
+次に、単独で実行できる Python テストを実行します。
 
 ```shell
 pytest
@@ -400,21 +405,21 @@ pytest -v
 pytest -k "sqlite"
 ```
 
-テストでは、アナライザーのプロット、CLI の動作、YAML による PyVista の設定、ジオメトリデータベースの
-生成を検証します。Geant4 やコンパイル済みの `gemc` 実行ファイルを必要としない設計になっています。
-完全なシミュレーションのテストは、親の GEMC の meson ビルドに含まれています。
+これらのテストでは、アナライザーのプロット機能、CLI の動作、YAML による PyVista の設定、ジオメトリデータベースの生成を
+検証します。Geant4 やコンパイル済みの `gemc` 実行ファイルがなくても実行できるように設計されています。
+シミュレーション全体のテストは、親プロジェクトである GEMC の Meson ビルドに含まれています。
 
 ## プロジェクト構成
 
-| パス                   | 用途                                                                      |
+| パス                    | 用途                                                                       |
 | ---------------------- | ------------------------------------------------------------------------- |
-| `src/pygemc/api/`      | ジオメトリ、材料、単位、SQLite 出力、PyVista サポート、テンプレート          |
-| `src/pygemc/analyzer/` | CSV/ROOT リーダー、プロット、アナライザー CLI                               |
-| `tests/`               | 単独で実行できる pytest テストスイート                                     |
-| `.github/workflows/`   | CI、リリース、PyPI 公開、GEMC 統合のワークフロー                            |
-| `releases/`            | リリースノート                                                            |
-| `pyproject.toml`       | Python パッケージのメタデータとコンソールスクリプト                         |
-| `meson.build`          | GEMC で使用する meson サブプロジェクトの統合設定                            |
+| `src/pygemc/api/`      | ジオメトリ、材料、単位、SQLite 出力、PyVista サポート、テンプレート            |
+| `src/pygemc/analyzer/` | CSV/ROOT の読み込み、プロット、アナライザー CLI                               |
+| `tests/`               | 単独で実行できる pytest テストスイート                                        |
+| `.github/workflows/`   | CI、リリース、PyPI への公開、GEMC との統合のためのワークフロー                 |
+| `releases/`            | リリースノート                                                             |
+| `pyproject.toml`       | Python パッケージのメタデータとコンソールスクリプト                           |
+| `meson.build`          | GEMC の Meson サブプロジェクトとして統合するための設定                         |
 
 ## ドキュメント
 
@@ -422,20 +427,21 @@ pytest -k "sqlite"
 - [GEMC ホームページ](https://gemc.github.io/home/)
 - [Python API の概要](https://gemc.github.io/home/documentation/api/pyvista_api.html)
 - [クイックスタート](https://gemc.github.io/home/documentation/quickstart/)
-- [サンプル](https://gemc.github.io/home/examples/)
+- [使用例](https://gemc.github.io/home/examples/)
 - [GEMC ソースリポジトリ](https://github.com/gemc/src)
 - [CLAS12 GEMC システムのリポジトリ](https://github.com/gemc/clas12-systems)
 - [ドキュメントサイトのリポジトリ](https://github.com/gemc/home)
 - [GEMC2 / CLAS12 リポジトリ](https://github.com/gemc/clas12Tags)
 
-## コントリビューション
+## 開発への参加
 
-パッチの対象を絞り、プルリクエストを作成する前に関連する pytest ターゲットを実行してください。変更が GEMC の統合ビルドに影響する場合は、影響を受けるサンプルやモジュールについて、親リポジトリの meson テストも実行してください。
+パッチは変更範囲を絞り、プルリクエストを作成する前に関連する pytest のテストを実行してください。
+変更が GEMC の統合ビルドに影響する場合は、影響を受ける例やモジュールについて、親リポジトリの Meson テストも実行してください。
 
 ## ライセンス
 
-`pygemc` は、メインの GEMC ソースリポジトリと同じ
-[Apache License, Version 2.0](LICENSE) に基づいて提供されています。帰属表示については [`NOTICE`](NOTICE) を参照してください。
+`pygemc` には、GEMC のメインソースリポジトリと同じ [Apache License, Version 2.0](LICENSE) が適用されます。
+帰属表示については [`NOTICE`](NOTICE) を参照してください。
 
 [tests]: https://github.com/gemc/pygemc/actions/workflows/pygemc_tests.yml
 [tests-badge]: https://github.com/gemc/pygemc/actions/workflows/pygemc_tests.yml/badge.svg
