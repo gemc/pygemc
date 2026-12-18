@@ -190,6 +190,13 @@ def _with_track_energy(frame: pd.DataFrame, digitized: pd.DataFrame | None) -> p
 	if not keys:
 		return frame
 
+	if "run" in frame.columns and "run" in digitized.columns:
+		keys.append("run")
+		digitized = digitized.dropna(subset=["run"])
+	elif any("run" in data.columns and data["run"].nunique() > 1 for data in (frame, digitized)):
+		# A stream without a run column cannot identify hits in its multi-run partner.
+		return frame.assign(E=np.nan)
+
 	energy = digitized[keys + ["E"]].drop_duplicates(subset=keys)
 	return frame.merge(energy, on=keys, how="left")
 

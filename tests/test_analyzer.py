@@ -1,6 +1,7 @@
 import matplotlib
 import numpy as np
 import pandas as pd
+import pytest
 
 matplotlib.use("Agg")
 
@@ -13,6 +14,47 @@ GENERATED_TRACKED_CSV = (
 	"1, 0, 0, generated_tracked, e-, 11, primary, 1, 1500, 0.10, 0.20, 0, 0, 0\n"
 	"2, 0, 0, generated_tracked, e-, 11, primary, 1, 2500, 0.30, 0.40, 0, 0, 0\n"
 )
+
+
+@pytest.mark.parametrize("input_name", ["hits", "hits_true_info.csv"])
+def test_csv_track_energy_matches_each_run(tmp_path, input_name):
+	(tmp_path / "hits_true_info.csv").write_text(
+		"run,evn,thread_id,detector,hitn,pid,tid,px\n"
+		"11,0,0,counter,1,11,1,23\n"
+		"12,0,0,counter,1,11,1,57\n"
+	)
+	(tmp_path / "hits_digitized.csv").write_text(
+		"run,evn,thread_id,detector,hitn,pid,tid,E\n"
+		"12,0,0,counter,1,11,1,900\n"
+		"11,0,0,counter,1,11,1,100\n"
+	)
+
+	frame = read_output(tmp_path / input_name).get_frame(data="true_info")
+	assert list(frame[["run", "E"]].itertuples(index=False, name=None)) == [(11, 100), (12, 900)]
+
+
+def test_csv_track_energy_supports_legacy_files_without_run(tmp_path):
+	(tmp_path / "hits_true_info.csv").write_text("evn,hitn,px\n0,1,23\n0,2,57\n")
+	(tmp_path / "hits_digitized.csv").write_text("evn,hitn,E\n0,2,900\n0,1,100\n")
+
+	frame = read_output(tmp_path / "hits").get_frame(data="true_info")
+	assert frame["E"].tolist() == [100, 900]
+
+
+@pytest.mark.parametrize(
+	("truth", "digitized"),
+	[
+		("run,evn,hitn,px\n11,0,1,23\n12,0,1,57\n", "evn,hitn,E\n0,1,100\n"),
+		("evn,hitn,px\n0,1,23\n", "run,evn,hitn,E\n11,0,1,100\n12,0,1,900\n"),
+	],
+)
+def test_csv_track_energy_stays_missing_when_only_one_stream_has_runs(tmp_path, truth, digitized):
+	(tmp_path / "hits_true_info.csv").write_text(truth)
+	(tmp_path / "hits_digitized.csv").write_text(digitized)
+
+	frame = read_output(tmp_path / "hits").get_frame(data="true_info")
+	assert len(frame) == len(truth.splitlines()) - 1
+	assert frame["E"].isna().all()
 
 
 def test_plot_y_vs_x_uses_cm_limits():

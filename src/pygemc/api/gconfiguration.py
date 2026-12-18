@@ -72,9 +72,9 @@ def _try_import_pyvista() -> bool:
 
 def get_arguments(argv=None):
 	parser = argparse.ArgumentParser(description="GEMC Configuration Utility")
-	parser.add_argument("-f", "--factory", default="sqlite", help="ascii, sqlite")
-	parser.add_argument("-v", "--variation", default="default", help="Set variation")
-	parser.add_argument("-r", "--run", default=1, help="Set run number")
+	parser.add_argument("-f", "--factory", default=None, help="ascii, sqlite")
+	parser.add_argument("-v", "--variation", default=None, help="Set variation")
+	parser.add_argument("-r", "--run", default=None, help="Set run number")
 	parser.add_argument("--verbosity", type=int, default=None, help="Set log verbosity")
 	parser.add_argument("-sql", "--dbhost", default='gemc.db', help="SQLite filename or MYSQL host")
 	parser.add_argument("--read-yaml", default=None, help="Read extra PyVista configuration from a GEMC YAML file")
