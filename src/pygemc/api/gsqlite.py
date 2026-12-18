@@ -258,12 +258,6 @@ def add_mirrors_fields_to_sqlite_if_needed(gmirror, configuration):
 	configuration.sqlitedb.commit()
 
 
-# Store already deleted (system, variation, runno) combinations so we delete only once
-deleted_geometry = set()
-deleted_materials = set()
-deleted_mirrors = set()
-
-
 def columns_and_values(gobject, configuration):
 	cols = ["experiment", "system", "variation", "run"]
 	vals = [configuration.experiment, configuration.system, configuration.variation,
@@ -279,104 +273,55 @@ def columns_and_values(gobject, configuration):
 	return cols, tuple(vals)
 
 
+def _publish_sqlite_row(gobject, configuration, table, item_type):
+	database = configuration.sqlitedb
+	state = getattr(configuration, "_sqlite_export_state", (None, None))
+	if state[0] is not database:
+		state = configuration._sqlite_export_state = (database, set())
+	_, published_banks = state
+	key = (configuration.experiment, configuration.system, configuration.variation,
+	       configuration.runno)
+	bank = (table, *key)
+	where = "experiment=? AND system=? AND variation=? AND run=?"
+
+	with database:
+		if bank not in published_banks:
+			database.execute(f"DELETE FROM {table} WHERE {where}", key)
+
+		if database.execute(f"SELECT COUNT(*) FROM {table} WHERE name=? AND {where}",
+		                    (gobject.name, *key)).fetchone()[0] != 0:
+			sys.exit(
+				f"{GColors.RED}Error: {item_type} >{gobject.name}< already exists for variation "
+				f"'{configuration.variation}'{GColors.END}"
+			)
+
+		cols, vals = columns_and_values(gobject, configuration)
+		placeholders = ",".join(["?"] * len(cols))
+		database.execute(f"INSERT INTO {table} ({','.join(cols)}) VALUES ({placeholders})", vals)
+	published_banks.add(bank)
+
+
 def populate_sqlite_geometry(gvolume, configuration):
-	global deleted_geometry
 	add_geometry_fields_to_sqlite_if_needed(gvolume, configuration)
 
 	sql = configuration.sqlitedb.cursor()
-	key = (configuration.experiment, configuration.system, configuration.variation,
-	       configuration.runno)
-
 	sql.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='geometry'")
 	if sql.fetchone()[0] != 1:
 		sys.exit(f"{GColors.RED}Error: 'geometry' table does not exist.{GColors.END}")
 
-	if key not in deleted_geometry:
-		sql.execute(
-			"""DELETE FROM geometry WHERE experiment=? AND system=? AND variation=? AND run=?""",
-			key)
-		configuration.sqlitedb.commit()
-		deleted_geometry.add(key)
-
 	# make sure rotations is a string before inserting
 	gvolume.rotations = gvolume.get_rotation_string()
-
-	sql.execute(
-		"""SELECT COUNT(*) FROM geometry 
-		   WHERE name=? AND experiment=? AND system=? AND variation=? AND run=?""",
-		(gvolume.name, configuration.experiment, configuration.system, configuration.variation,
-		 configuration.runno)
-	)
-	if sql.fetchone()[0] != 0:
-		sys.exit(
-			f"{GColors.RED}Error: volume >{gvolume.name}< already exists for variation '{configuration.variation}'{GColors.END}")
-
-	cols, vals = columns_and_values(gvolume, configuration)
-	placeholders = ",".join(["?"] * len(cols))
-	sql.execute(f"INSERT INTO geometry ({','.join(cols)}) VALUES ({placeholders})", vals)
-	configuration.sqlitedb.commit()
+	_publish_sqlite_row(gvolume, configuration, "geometry", "volume")
 
 
 def populate_sqlite_materials(gmaterial, configuration):
-	global deleted_materials
 	add_materials_fields_to_sqlite_if_needed(gmaterial, configuration)
-
-	sql = configuration.sqlitedb.cursor()
-	key = (configuration.experiment, configuration.system, configuration.variation,
-	       configuration.runno)
-
-	if key not in deleted_materials:
-		sql.execute(
-			"""DELETE FROM materials WHERE experiment=? AND system=? AND variation=? AND run=?""",
-			key)
-		configuration.sqlitedb.commit()
-		deleted_materials.add(key)
-
-	sql.execute(
-		"""SELECT COUNT(*) FROM materials 
-		   WHERE name=? AND experiment=? AND system=? AND variation=? AND run=?""",
-		(gmaterial.name, configuration.experiment, configuration.system, configuration.variation,
-		 configuration.runno)
-	)
-	if sql.fetchone()[0] != 0:
-		sys.exit(
-			f"{GColors.RED}Error: material >{gmaterial.name}< already exists for variation '{configuration.variation}'{GColors.END}")
-
-	cols, vals = columns_and_values(gmaterial, configuration)
-	placeholders = ",".join(["?"] * len(cols))
-	sql.execute(f"INSERT INTO materials ({','.join(cols)}) VALUES ({placeholders})", vals)
-	configuration.sqlitedb.commit()
+	_publish_sqlite_row(gmaterial, configuration, "materials", "material")
 
 
 def populate_sqlite_mirrors(gmirror, configuration):
-	global deleted_mirrors
 	add_mirrors_fields_to_sqlite_if_needed(gmirror, configuration)
-
-	sql = configuration.sqlitedb.cursor()
-	key = (configuration.experiment, configuration.system, configuration.variation,
-	       configuration.runno)
-
-	if key not in deleted_mirrors:
-		sql.execute(
-			"""DELETE FROM mirrors WHERE experiment=? AND system=? AND variation=? AND run=?""",
-			key)
-		configuration.sqlitedb.commit()
-		deleted_mirrors.add(key)
-
-	sql.execute(
-		"""SELECT COUNT(*) FROM mirrors
-		   WHERE name=? AND experiment=? AND system=? AND variation=? AND run=?""",
-		(gmirror.name, configuration.experiment, configuration.system, configuration.variation,
-		 configuration.runno)
-	)
-	if sql.fetchone()[0] != 0:
-		sys.exit(
-			f"{GColors.RED}Error: mirror >{gmirror.name}< already exists for variation '{configuration.variation}'{GColors.END}")
-
-	cols, vals = columns_and_values(gmirror, configuration)
-	placeholders = ",".join(["?"] * len(cols))
-	sql.execute(f"INSERT INTO mirrors ({','.join(cols)}) VALUES ({placeholders})", vals)
-	configuration.sqlitedb.commit()
+	_publish_sqlite_row(gmirror, configuration, "mirrors", "mirror")
 
 
 def form_string_with_column_definitions(gobject) -> str:

@@ -1,4 +1,44 @@
 from pygemc.api.gconfiguration import GConfiguration, get_arguments
+from pygemc.api.gvolume import GVolume
+
+
+def test_constructor_settings_reach_ascii_storage(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    configuration = GConfiguration(
+        "examples", "detector", factory="ascii", variation="shifted", runno=0,
+        args=get_arguments([]),
+    )
+    volume = GVolume("box")
+    volume.make_box(1, 1, 1)
+    volume.material = "G4_AIR"
+    volume.publish(configuration)
+
+    assert (configuration.factory, configuration.variation, configuration.runno) == ("ascii", "shifted", 0)
+    assert "box" in (tmp_path / "detector__geometry_shifted.txt").read_text()
+
+
+def test_command_line_settings_override_constructor_in_sqlite(tmp_path):
+    args = get_arguments(["-f", "sqlite", "-v", "override", "-r", "42", "-sql", str(tmp_path / "gemc.db")])
+    configuration = GConfiguration(
+        "examples", "detector", factory="ascii", variation="shifted", runno=0, args=args,
+    )
+    volume = GVolume("box")
+    volume.make_box(1, 1, 1)
+    volume.material = "G4_AIR"
+    volume.publish(configuration)
+
+    assert (configuration.factory, configuration.variation) == ("sqlite", "override")
+    assert configuration.sqlitedb.execute("SELECT variation, run FROM geometry").fetchone() == ("override", 42)
+    configuration.sqlitedb.close()
+
+
+def test_configuration_defaults_without_overrides(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    configuration = GConfiguration("examples", "detector", args=get_arguments([]))
+
+    assert (configuration.factory, configuration.variation, configuration.runno) == ("sqlite", "default", 1)
+    assert (tmp_path / "gemc.db").is_file()
+    configuration.sqlitedb.close()
 
 
 def test_read_yaml_pyvista_options_from_mapping(tmp_path):
